@@ -1,0 +1,82 @@
+
+#include <iostream>
+#include <vector>
+#include <random>
+#include <algorithm>
+#include <chrono>
+
+void displayGrid(const std::vector<int>& numbers) {
+    for (int i = 0; i < 9; ++i) {
+        for (int j = 0; j < 3; ++j) {
+            std::cout << numbers[i * 3 + j] << "\t";
+        }
+        std::cout << "\n";
+    }
+}
+
+std::vector<int> rearrangeNumbers(const std::vector<int>& numbers, int choice) {
+    std::vector<int> newNumbers(27);
+
+    for (int i = 0; i < 9; ++i) {
+        if (choice == 1) {
+           
+            newNumbers[i] = numbers[i * 3 + 1];
+           
+            newNumbers[i + 9] = numbers[i * 3 + 0];
+            
+            newNumbers[i + 18] = numbers[i * 3 + 2];
+        } else if (choice == 2) {
+           
+            newNumbers[i] = numbers[i * 3 + 0];
+            
+            newNumbers[i + 9] = numbers[i * 3 + 1];
+           
+            newNumbers[i + 18] = numbers[i * 3 + 2];
+        } else { // choice == 3
+            
+            newNumbers[i] = numbers[i * 3 + 1];
+           
+            newNumbers[i + 9] = numbers[i * 3 + 2];
+            
+            newNumbers[i + 18] = numbers[i * 3 + 0];
+        }
+    }
+
+    return newNumbers;
+}
+
+int main() {
+    std::cout << "MindFlip Game\n";
+    std::cout << "--------------------\n";
+    std::cout << "Think of a number between 1 and 27. I will guess it in 3 steps.\n\n";
+
+    
+    unsigned seed = std::chrono::high_resolution_clock::now().time_since_epoch().count();
+    std::default_random_engine rng(seed);
+
+    
+    std::vector<int> numbers(27);
+    std::iota(numbers.begin(), numbers.end(), 1); 
+    std::shuffle(numbers.begin(), numbers.end(), rng);
+
+    int choice;
+    for (int i = 0; i < 3; ++i) {
+        std::cout << "\n\nLook for your number in the grid below.\n";
+        std::cout << "COLUMN 1\tCOLUMN 2\tCOLUMN 3\n";
+        std::cout << "-------------------------------------------\n";
+        displayGrid(numbers);
+
+       
+        do {
+            std::cout << "\nWhich column is your number in (1, 2, or 3)? ";
+            std::cin >> choice;
+        } while (choice < 1 || choice > 3);
+
+        numbers = rearrangeNumbers(numbers, choice);
+    }
+
+    std::cout << "\n\nI have it! Your number is... " << numbers[13] << "!\n";
+    std::cout << "Thanks for playing!\n";
+
+    return 0;
+}
